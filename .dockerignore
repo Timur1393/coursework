@@ -1,0 +1,11 @@
+.env
+build*
+docs
+Источники
+*.zip
+data
+QR-защита.png
+*.bundle
+.git
+.review*
+*.dump

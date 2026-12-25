@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: rental
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?Run scripts/setup.sh}
+      RENTAL_GUEST_PASSWORD: ${RENTAL_GUEST_PASSWORD:-}
+      RENTAL_PASSWORD: ${RENTAL_PASSWORD:?Run scripts/setup.sh}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+      - ./db/schema.sql:/opt/rental/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d rental"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  app:
+    build: .
+    stdin_open: true
+    tty: true
+    environment:
+      PGHOST: db
+      PGUSER: rental_app
+      PGDATABASE: rental
+      PGPASSWORD: ${RENTAL_PASSWORD:?Run scripts/setup.sh}
+      PGCONNECT_TIMEOUT: 5
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:

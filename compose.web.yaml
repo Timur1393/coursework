@@ -1,0 +1,20 @@
+services:
+  app:
+    command: ["rental-web"]
+    ports:
+      - "127.0.0.1:${RENTAL_WORK_PORT:-8040}:8080"
+  audience:
+    build: .
+    command: ["rental-web", "--audience"]
+    environment:
+      PGHOST: db
+      PGUSER: rental_guest
+      PGDATABASE: rental
+      PGPASSWORD: ${RENTAL_GUEST_PASSWORD:?Run scripts/setup.sh}
+      PGCONNECT_TIMEOUT: 5
+      PGOPTIONS: "-c default_transaction_read_only=on -c statement_timeout=3000"
+    ports:
+      - "${RENTAL_AUDIENCE_BIND:-127.0.0.1}:${RENTAL_AUDIENCE_PORT:-8041}:8080"
+    depends_on:
+      db:
+        condition: service_healthy

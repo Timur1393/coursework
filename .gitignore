@@ -1,0 +1,11 @@
+.env
+/build*/
+.DS_Store
+
+/QR-защита.png
+*.bundle
+/docs/
+/Источники/
+/.review*/
+*.zip
+*.dump
